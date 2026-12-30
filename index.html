@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4a3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Samm Exams</title>
+<style>
+:root{--bg:#f2f6f3;--card:#fff;--fg:#10261f;--mut:#5d736a;--line:#d9e5de;--brand:#0b4a3a;--acc:#0b6b50;--gold:#e8b54a;--ok:#14784a;--bad:#c0362c}
+:root[data-theme="dark"]{--bg:#081511;--card:#10231d;--fg:#eaf5ef;--mut:#93ada3;--line:#22423a;--acc:#5fd3a8;--ok:#5fd39a;--bad:#ff8a7d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;min-height:100%;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:17px;margin-top:8px;border-left:4px solid var(--gold);padding-left:8px}
+button,input,textarea,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+button{cursor:pointer;font-weight:600;text-align:left}
+button.main{background:var(--gold);border-color:var(--gold);color:#231600;text-align:center}
+button.sel{border:2px solid var(--gold)}
+.head{display:flex;gap:10px;align-items:center;background:var(--brand);color:#fff;border-radius:14px;padding:8px 10px;border-bottom:3px solid var(--gold)}
+.head h1{flex:1}.head button{background:transparent;border:0;color:#fff;font-size:20px;padding:4px 10px}
+.hero{background:linear-gradient(135deg,#0b4a3a,#14795b);color:#fff;border-radius:18px;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{min-height:72px}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:none}.chips button{white-space:nowrap;padding:7px 14px;border-radius:99px}
+.mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+a{color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding-block:8px;margin-top:auto}
+nav button{flex:1;text-align:center;font-size:12px;padding:7px 2px}
+.in>*{animation:up .35s ease-out backwards}.in>:nth-child(2){animation-delay:.04s}.in>:nth-child(3){animation-delay:.08s}.in>:nth-child(4){animation-delay:.12s}.in>:nth-child(5){animation-delay:.16s}.in>:nth-child(n+6){animation-delay:.2s}
+.in>nav{animation:none}
+@keyframes up{from{opacity:.2;transform:translateY(14px)}}
+button{transition:transform .12s,background-color .25s,border-color .2s}button:active{transform:scale(.96)}
+body,.card{transition:background-color .3s,color .3s}
+details[open]>p{animation:up .3s}
+.hero{background-size:200% 200%;animation:shine 6s ease-in-out infinite alternate}
+@keyframes shine{to{background-position:100% 100%}}
+.in>.hero{animation:up .35s ease-out,shine 6s ease-in-out .35s infinite alternate}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>html,body{height:100%;margin:0}</style>
+</head>
+<body>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<main id="app"></main>
+<script>
+/* [section, question, options, correct index, explanation] */
+const Q=[
+['GK','Bharat ka Samvidhan kab lagu hua?',['15 Aug 1947','26 Jan 1950','26 Nov 1949','2 Oct 1950'],1,'26 Nov 1949 ko apnaya gaya aur 26 Jan 1950 ko lagu hua.'],
+['GK','Saur mandal ka sabse bada grah kaunsa hai?',['Shani','Prithvi','Brihaspati (Jupiter)','Varun'],2,'Jupiter sabse bada grah hai.'],
+['GK','Vitamin C ki kami se kaunsa rog hota hai?',['Scurvy','Rickets','Beriberi','Ratondhi'],0,'Vitamin C ki kami se Scurvy hota hai.'],
+['GK','"Jan Gan Man" kisne likha?',['Bankim Chandra Chatterjee','Sarojini Naidu','Premchand','Rabindranath Tagore'],3,'Rashtragaan Tagore ne likha.'],
+['GK','Paani ka rasayanik sutra kya hai?',['CO2','H2O','O2','NaCl'],1,'Do Hydrogen aur ek Oxygen: H2O.'],
+['Maths','240 ka 15% kitna hota hai?',['24','30','36','42'],2,'240 × 15/100 = 36.'],
+['Maths','Ek train 180 km 3 ghante mein jaati hai. Speed kya hai?',['50 km/h','60 km/h','70 km/h','90 km/h'],1,'180 ÷ 3 = 60 km/h.'],
+['Maths','₹500 par 10% saalana saadharan byaj, 2 saal ka kitna?',['₹50','₹105','₹110','₹100'],3,'500×10×2/100 = ₹100.'],
+['Maths','12, 15 aur 20 ka LCM kya hai?',['60','30','120','180'],0,'Teeno se bhaag hone wali sabse chhoti sankhya 60.'],
+['Maths','5 sankhyaon ka average 18 hai. Unka jod?',['23','72','90','100'],2,'18 × 5 = 90.'],
+['Reasoning','2, 6, 12, 20, 30, ?',['40','42','44','36'],1,'Antar 4, 6, 8, 10, 12 hai. 30+12 = 42.'],
+['Reasoning','Agar CAT = DBU, to DOG = ?',['EPH','CNF','EPF','FQI'],0,'Har akshar ek aage.'],
+['Reasoning','Alag chuno.',['Aam','Kela','Aloo','Seb'],2,'Aloo sabzi hai, baaki fal.'],
+['Reasoning','Ravi uttar ki taraf hai. Woh daayein mudta hai, phir daayein. Ab kis disha mein hai?',['Uttar','Purab','Paschim','Dakshin'],3,'Uttar → Purab → Dakshin.'],
+['Reasoning','Mere pita ke pita ki iklauti beti meri kya lagti hai?',['Mausi','Bua','Chachi','Behen'],1,'Pita ki behen Bua hoti hai.'],
+['English','Opposite of "ancient" is:',['Old','Historic','Modern','Rare'],2,'Ancient ka ulta Modern.'],
+['English','She ___ to school every day.',['goes','go','going','gone'],0,'She ke saath present tense mein goes.'],
+['English','Correct spelling chuno.',['Recieve','Receeve','Receve','Receive'],3,'"c" ke baad "ei": Receive.'],
+['English','Plural of "child" is:',['Childs','Children','Childes','Childrens'],1,'Child ka plural Children.'],
+['English','Synonym of "happy":',['Angry','Weak','Joyful','Dull'],2,'Joyful ka matlab khush.']
+];
+
+
+const ADMIN='xND7c2JfyFgV3ouDsxnVOCJgpBf1';
+firebase.initializeApp({apiKey:"AIzaSyDm74lVYioGGBqS0SSdzVkV1BG16jQgzsA",authDomain:"samm-exams.firebaseapp.com",projectId:"samm-exams",storageBucket:"samm-exams.firebasestorage.app",messagingSenderId:"539252638339",appId:"1:539252638339:web:e0d86e184f5e7d6a93d1b6"});
+const auth=firebase.auth(),db=firebase.firestore(),col=db.collection('content');
+const app=document.getElementById('app');
+const D={name:'',lang:'Hinglish',theme:'light',mine:['SSC CGL'],exams:['SSC CGL','SSC CHSL','RRB NTPC','RRB Group D','RRB ALP','Delhi Police Constable','UP Police SI','Bank PO','UGC NET'],
+items:[{k:'Study Notes',t:'Percentage ke short tricks',b:'10% ke liye decimal ek ghar baayein karo.\n5% = 10% ka aadha.'},{k:'Study Notes',t:'Samvidhan ki zaroori tareekhein',b:'Apnaya gaya: 26 Nov 1949\nLagu hua: 26 Jan 1950'}],tests:[],hist:[],saved:[],doubts:[],notes:[],days:[],toggle:{Notification:true,Sound:true,Vibration:true}};
+try{Object.assign(D,JSON.parse(localStorage.getItem('lakshya2'))||{})}catch(e){}
+const BASE={exams:[...D.exams],items:[...D.items]};
+const save=()=>{try{const{name,lang,theme,mine,hist,saved,days,toggle}=D;localStorage.setItem('lakshya2',JSON.stringify({name,lang,theme,mine,hist,saved,days,toggle}))}catch(e){}};
+let remote=[],netError='';
+/* shared content: har doc = {type, data(JSON), ts}; Firestore nested array nahi rakhta */
+function publish(type,data,done,fail){col.add({type,data:JSON.stringify(data),ts:Date.now()}).then(done,()=>fail('Publish nahi hua. Internet aur admin login check karo.'))}
+function sync(){col.orderBy('ts').onSnapshot(snap=>{remote=[];snap.forEach(d=>{try{remote.push({id:d.id,type:d.data().type,v:JSON.parse(d.data().data)})}catch(e){}});
+const of=t=>remote.filter(r=>r.type==t).map(r=>r.v);
+D.items=[...BASE.items,...of('item')];D.tests=of('test');D.exams=[...new Set([...BASE.exams,...of('exam')])];D.notes=of('note');netError='';
+if(['Home','Tests','List','Exams','Notifications'].includes(page)&&role)go(page,arg)},()=>{netError='Naye updates load nahi ho paye. Internet check karo.'})}
+let role,page,arg,timer;
+const T={हिन्दी:{Home:'होम',Tests:'टेस्ट',Library:'लाइब्रेरी',Exams:'परीक्षा',Menu:'मेन्यू',Settings:'सेटिंग','Study Notes':'नोट्स',Books:'किताबें','Previous Papers':'पुराने पेपर','Current Affairs':'करेंट अफेयर्स',News:'समाचार',Doubts:'सवाल पूछें',Notifications:'सूचनाएँ','Live Classes':'लाइव क्लास',Practice:'अभ्यास',Quiz:'क्विज़',Report:'रिपोर्ट'},
+English:{}};
+const tr=k=>(T[D.lang]||{})[k]||k;
+const KINDS=['Study Notes','Books','Previous Papers','Current Affairs','News','Live Classes'];
+function el(tag,text,cls,par=app){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;par.append(e);return e}
+const btn=(t,f,c,par)=>{const b=el('button',t,c,par);b.onclick=f;return b};
+function field(ph,tag='input'){const i=el(tag,'');i.placeholder=ph;i.setAttribute('aria-label',ph);return i}
+const h2=t=>el('h2',t),empty=t=>el('div',t,'card mut');
+const theme=()=>document.documentElement.dataset.theme=D.theme;
+function go(p,a){clearInterval(timer);app.className=p!=page||a!=arg?'in':'';page=p;arg=a;app.innerHTML='';
+const h=el('div',undefined,'head');btn(p=='Home'||p=='Admin'?'☰':'←',()=>go(p=='Home'||p=='Admin'?'Menu':role=='admin'?'Admin':'Home'),'',h).setAttribute('aria-label','Menu ya wapas');el('h1',p=='Home'?'Samm Exams':tr(a&&KINDS.includes(a)?a:p),'',h);
+if(role=='user')btn('🔔',()=>go('Notifications'),'',h).setAttribute('aria-label','Notifications');
+pages[p](a);
+if(role=='user'){const n=el('nav');[['🏠','Home'],['📝','Tests'],['🎯','Exams'],['🔖','Library'],['☰','Menu']].forEach(([i,k])=>btn(`${i} ${tr(k)}`,()=>go(k),k==p?'sel':'',n))}
+scrollTo(0,0)}
+const allTests=()=>[{n:'Full Mock Test',e:'Sabhi exams',q:Q},...[...new Set(Q.map(q=>q[0]))].map(s=>({n:s+' Sectional Test',e:'Sabhi exams',q:Q.filter(q=>q[0]==s)})),...D.tests];
+function testList(list){list.forEach(t=>btn(`${t.n}\n${t.e} • ${t.q.length} sawaal • Free`,()=>start(t),'card'))}
+function item(x){const d=el('details',undefined,'card');el('summary',x.t,'',d);el('p',x.b,'',d);
+if(x.u){const a=el('a','PDF / video link kholo ↗','',d);a.href=x.u;a.target='_blank';a.rel='noopener'}
+if(role=='user'){el('br',undefined,'',d);const on=D.saved.includes(x.t);btn(on?'★ Saved hai, hatao':'☆ Save karo',()=>{D.saved=on?D.saved.filter(s=>s!=x.t):[...D.saved,x.t];save();go(page,arg)},'',d)}}
+const pages={
+Login(){},
+Home(){if(netError)empty(netError);const hero=el('div',undefined,'hero');el('h1',`Namaste${D.name?', '+D.name:''} 👋`,'',hero);el('p','Saari padhai free. Aaj ek test zaroor do.','',hero);
+h2('Aaj ki streak');const c=el('div',undefined,'card');const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d.toDateString()});el('div',week.map(d=>(D.days.includes(d)?'✅ ':'⬜ ')+d.slice(0,3)).join('  '),'',c);btn('Attempt Test Now ➜',()=>start(allTests()[0]),'main',c);
+h2('Aap kya dhoondh rahe ho?');const g=el('div',undefined,'grid');[['📚','Study Notes'],['🗂️','Previous Papers'],['🎥','Live Classes'],['📝','Tests','Practice'],['❓','Tests','Quiz'],['📖','Books'],['🌍','Current Affairs'],['📰','News']].forEach(([i,k,label])=>btn(`${i}\n${tr(label||k)}`,()=>KINDS.includes(k)?go('List',k):go(k),'card',g));
+h2('Test series aapke liye');testList(allTests().slice(0,3));btn('Sab dekho',()=>go('Tests'))},
+Tests(){const f=arg||'Sab';const c=el('div',undefined,'chips');['Sab',...D.mine].forEach(x=>btn(x,()=>go('Tests',x),x==f?'sel':'',c));testList(allTests().filter(t=>f=='Sab'||t.e==f||t.e=='Sabhi exams'))},
+List(k){const l=D.items.filter(x=>x.k==k);if(!l.length)empty('Abhi kuch nahi hai. Admin add karega to yahan dikhega.');l.slice().reverse().forEach(item)},
+Exams(){h2('Aapke exams');if(!D.mine.length)empty('Neeche se exam add karo.');D.mine.forEach(x=>btn(`🎯 ${x}   ✕ hatao`,()=>{D.mine=D.mine.filter(m=>m!=x);save();go('Exams')}));h2('Aur exams');D.exams.filter(x=>!D.mine.includes(x)).forEach(x=>btn('＋ '+x,()=>{D.mine.push(x);save();go('Exams')}))},
+Library(){const s=field('Saved items mein dhoondo'),box=el('div');const show=()=>{box.innerHTML='';const l=D.items.filter(x=>D.saved.includes(x.t)&&x.t.toLowerCase().includes(s.value.toLowerCase()));if(!l.length)el('div','It’s empty! Koi saved item nahi.','card mut',box);l.forEach(x=>{item(x);box.append(app.lastChild)})};s.oninput=show;show();btn('📊 '+tr('Report'),()=>go('Report'))},
+Menu(){if(role=='admin'){btn('🛠 Admin panel',()=>go('Admin'));btn('👀 User app dekho',()=>{role='user';go('Home')});btn('Logout',logout);return}
+const c=el('div',undefined,'hero');el('h1',D.name||'Student','',c);el('p','Free account','',c);
+[['🏠','Home'],['📝','Tests'],['🗂️','Previous Papers'],['📚','Study Notes'],['📖','Books'],['🌍','Current Affairs'],['📰','News'],['🎥','Live Classes'],['🎯','Exams'],['🔔','Notifications'],['🔖','Library'],['📊','Report'],['🤝','Share'],['☎️','Support'],['⚙️','Settings']].forEach(([i,k])=>btn(`${i}  ${tr(k)}`,()=>KINDS.includes(k)?go('List',k):go(k)));btn('Logout',logout)},
+Notifications(){if(!D.notes.length)empty('It’s empty! Abhi koi notification nahi.');D.notes.slice().reverse().forEach(n=>el('div',n,'card'))},
+Report(){if(!D.hist.length)empty('Pehla test do, score yahan dikhega.');D.hist.slice().reverse().forEach(h=>el('div',`${h.t}\nScore ${h.s}/${h.m} • Sahi ${h.c} • Galat ${h.w}`,'card'))},
+Share(){const m='Samm Exams: free mock test aur notes ka app. Zaroor try karo!';el('div',m,'card');const b=btn('Message copy karo',()=>navigator.clipboard.writeText(m).then(()=>b.textContent='Copy ho gaya ✓',()=>b.textContent='Upar ka message dabaa kar copy karo'),'main')},
+Support(){empty('Support email jaldi add hoga.')},
+Settings(){h2('Account');const n=field('Aapka naam');n.value=D.name;btn('Naam update karo',()=>{D.name=n.value.trim();save();go('Settings')},'main');
+h2('Theme');const t=el('div',undefined,'chips');[['light','Light'],['dark','Dark']].forEach(([v,l])=>btn(l,()=>{D.theme=v;theme();save();go('Settings')},D.theme==v?'sel':'',t));
+h2('Menu ki language');const g=el('div',undefined,'chips');['Hinglish','English','हिन्दी'].forEach(l=>btn(l,()=>{D.lang=l;save();go('Settings')},D.lang==l?'sel':'',g));
+h2('Notifications');Object.keys(D.toggle).forEach(k=>btn(`${k}: ${D.toggle[k]?'ON 🟢':'OFF ⚪'}`,()=>{D.toggle[k]=!D.toggle[k];save();go('Settings')}));
+el('p','Demo: notification, sound aur vibration asli Android app mein kaam karenge. Version 0.2','mut');let sure;const c=btn('Meri report mitao',()=>{if(!sure){sure=1;c.textContent='Pakka? Dobara dabao';return}D.hist=[];D.days=[];save();go('Report')})},
+Admin(){el('p',`${D.items.length} material • ${D.tests.length} exam test`,'mut');
+h2('Material add karo');const k=el('select');k.setAttribute('aria-label','Section');KINDS.forEach(x=>el('option',x,'',k));const t=field('Title'),b=field('Details','textarea'),u=field('PDF ya video ka https link (optional)');const m=el('p','','bad');
+btn('Publish karo',()=>{const link=u.value.trim();if(!t.value.trim()){m.textContent='Title likho.';return}if(link&&!link.startsWith('https://')){m.textContent='Link https:// se shuru hona chahiye.';return}const title=t.value.trim(),sec=k.value;publish('item',{k:sec,t:title,b:b.value.trim(),u:link},()=>{publish('note',`Naya ${sec}: ${title}`,()=>go('Admin'),x=>m.textContent=x)},x=>m.textContent=x)},'main');
+h2('Exam conduct karo');const n=field('Test ka naam'),e=el('select');e.setAttribute('aria-label','Exam');D.exams.forEach(x=>el('option',x,'',e));el('p','Har sawaal ek line mein:\nSawaal | A | B | C | D | sahi number (1-4)','card mut');const q=field('Sawaal paste karo','textarea');q.rows=5;const m2=el('p','','bad');
+btn('Test publish karo',()=>{const rows=q.value.split('\n').filter(r=>r.trim()).map(r=>r.split('|').map(s=>s.trim()));if(!n.value.trim()||!rows.length||rows.some(r=>r.length!=6||r.some(c=>!c)||!/^[1-4]$/.test(r[5]))){m2.textContent='Test ka naam aur sawaal upar wale format mein likho.';return}const name=n.value.trim(),ex=e.value;publish('test',{n:name,e:ex,q:rows.map(r=>[ex,r[0],r.slice(1,5),r[5]-1,''])},()=>{publish('note','Naya test: '+name,()=>go('Admin'),x=>m2.textContent=x)},x=>m2.textContent=x)},'main');
+h2('Naya exam jodo');const x=field('Exam ka naam');btn('Exam add karo',()=>{const v=x.value.trim();if(v&&!D.exams.includes(v))publish('exam',v,()=>go('Admin'),z=>x.value=z)},'main');
+h2('Publish kiya hua');remote.forEach(r=>{const name=r.v.t||r.v.n||r.v;let sure;const b=btn(`🗑 ${r.type}: ${name}`,()=>{if(!sure){sure=1;b.textContent='Delete pakka? Dobara dabao';return}col.doc(r.id).delete().then(()=>go('Admin'),()=>b.textContent='Delete nahi hua')})})}};
+function login(){role=null;page='Login';app.className='in';clearInterval(timer);app.innerHTML='';const h=el('div',undefined,'hero');el('h1','🎯 Samm Exams','',h);el('p','Sarkari exam ki taiyari, bilkul free','',h);btn('🎓 User login',()=>{role='user';go('Home')},'main');btn('🛠 Admin login',adminForm);el('p','Samm Exams sarkari app nahi hai aur kisi exam board se juda nahi hai.','mut')}
+function logout(){auth.signOut();login()}
+function adminForm(){if(auth.currentUser&&auth.currentUser.uid==ADMIN){role='admin';return go('Admin')}
+app.innerHTML='';const h=el('div',undefined,'hero');el('h1','🛠 Admin login','',h);const em=field('Email'),pw=field('Password');em.type='email';pw.type='password';const m=el('p','','bad');
+btn('Login',()=>{m.textContent='Check ho raha hai...';auth.signInWithEmailAndPassword(em.value.trim(),pw.value).then(r=>{if(r.user.uid!=ADMIN){auth.signOut();m.textContent='Ye admin account nahi hai.';return}role='admin';go('Admin')},()=>m.textContent='Email ya password galat hai, ya internet band hai.')},'main');btn('← Wapas',login)}
+function start(test){const qs=test.q,ans=qs.map(()=>null);let shown,i=0,end=Date.now()+qs.length*45000;
+const left=()=>Math.max(0,Math.ceil((end-Date.now())/1000)),clock=()=>`${i+1}/${qs.length}  ⏱ ${Math.floor(left()/60)}:${String(left()%60).padStart(2,'0')}`;
+function draw(){clearInterval(timer);app.className=i!==shown?'in':'';shown=i;app.innerHTML='';const h=el('div',undefined,'head');el('h1',test.n,'',h);const c=el('b',clock(),'',h);timer=setInterval(()=>{c.textContent=clock();if(!left())done()},500);
+el('div',qs[i][1],'card');qs[i][2].forEach((t,k)=>btn(t,()=>{ans[i]=k;draw()},ans[i]===k?'sel':''));
+if(i)btn('◀ Pichhla',()=>{i--;draw()});if(i<qs.length-1)btn('Save & Next ▶',()=>{i++;draw()},'main');let sure;const s=btn('Submit test',()=>{if(!sure){sure=1;s.textContent=`Pakka? ${ans.filter(a=>a===null).length} baaki. Dobara dabao`;return}done()})}
+function done(){clearInterval(timer);let c=0,w=0;qs.forEach((q,k)=>{if(ans[k]!==null)ans[k]===q[3]?c++:w++});const s=c*2-w*.5,m=qs.length*2;D.hist.push({t:test.n,s,m,c,w});const day=new Date().toDateString();if(!D.days.includes(day))D.days.push(day);save();app.className='in';app.innerHTML='';
+const h=el('div',undefined,'hero');el('h1',`Score ${s}/${m}`,'',h);el('p',`Sahi ${c} • Galat ${w} • Chhode ${qs.length-c-w}`,'',h);btn('Home par jao',()=>go('Home'),'main');qs.forEach((q,k)=>el('div',`${k+1}. ${q[1]}\nAapka: ${ans[k]===null?'chhoda':q[2][ans[k]]}\nSahi: ${q[2][q[3]]}${q[4]?'\n'+q[4]:''}`,'card '+(ans[k]===q[3]?'ok':'bad')));scrollTo(0,0)}
+draw()}
+theme();login();sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
